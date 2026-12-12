@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [17,21,25]
+        java: [21,25]
         distribution: [temurin, corretto]
         os: [ubuntu-latest]
 
@@ -48,6 +48,6 @@ jobs:
 
       - name: Check formatting
         run: sbt -v --server "scalafmtSbtCheck; scalafmtCheckAll"
-      
+
       - name: Compile and test
         run: sbt -v --server "Test/compile; test"

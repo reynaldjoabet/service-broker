@@ -1,15 +1,41 @@
 # service-broker
-A scala library that provides the REST API implementation for the OSB API.
-The Service Catalog project is responsible for integrating Service Brokers to the Kubernetes ecosystem.
+A Scala library that implements the REST API of the [Open Service Broker (OSB) API](https://github.com/openservicebrokerapi/servicebroker): the catalog, service instance and service binding endpoints, including asynchronous operations and `last_operation` polling, with state stored in Postgres.
+
+## Why the Open Service Broker API
+Applications need backing services such as databases, caches, message queues and object storage. Cloud providers usually offer these as managed services, each behind its own API. The OSB API defines one HTTP contract that any platform can use to work with any provider's services:
+
+- **Discover** what a broker offers (`GET /v2/catalog` returns service offerings and plans).
+- **Provision** a service instance from a chosen plan.
+- **Bind** an application to that instance and get back credentials.
+- **Unbind** and **deprovision** when the application no longer needs it.
+
+The platform only needs to speak OSB, and the provider only needs to run a broker. Neither needs to know about the other's internals.
+
+This works in both directions. A platform can use brokers from many providers, and one broker can be registered with any OSB-compatible platform (Kubernetes, Cloud Foundry, OpenShift), whether that platform runs in a public cloud, on-premises or somewhere else. A broker built with this library is just an HTTP service and makes no assumptions about which platform calls it.
+
+### Background
+- Cloud Foundry Foundation started the OSB API in December 2016. It took the service broker API that Cloud Foundry already used for service discovery and the catalog, and turned it into an open specification that platforms other than Cloud Foundry could adopt.
+- On Kubernetes, the Service Catalog project connected clusters to OSB brokers, so a workload could provision and bind to a managed service through Kubernetes resources. It came with a CLI, `svcat`, for working with brokers, service instances and service bindings, and Helm charts could declare the instances and bindings they needed.
+- Several clouds shipped brokers.
+  - Microsoft previewed Open Service Broker for Azure (OSBA) in late 2017 with 11 services, from Azure Database for MySQL to Cosmos DB. It could be deployed to Kubernetes, Cloud Foundry or OpenShift, and it replaced Microsoft's earlier Cloud Foundry-only broker, meta-azure-service-broker. Moving from a broker tied to one platform to one that works with any OSB platform is the portability the spec was designed for.
+  - Google released a hosted broker for GCP in 2018.
+
+### Multi-cloud
+Because every broker speaks the same API, the platform where an application runs and the provider of its backing services are independent. For example, a front end on Google Kubernetes Engine can provision and bind to a SQL Database instance in Azure. Combined with a portable runtime such as Kubernetes, this lets an application move between clouds, or span them, without code changes.
+
+### Current state of the ecosystem
+Most of the above dates from around 2018, and some of it has since changed. The Kubernetes Service Catalog project and the Azure and GCP brokers named above have been archived or deprecated. The OSB specification itself is still the common contract, used by Cloud Foundry and by brokers such as the Terraform-based Cloud Service Broker listed below. This library implements that specification and does not depend on any particular platform.
+
+![alt text](image.png)
 ## Other Examples
 - Cloud service broker: This service broker uses Terraform to provision and bind services. 
 - Asynchronous Service Broker for AWS EC2: This Service Broker implements support for the Asynchronous Service Operations, and calls AWS APIs to provision EC2 VMs.
-- Open Service Broker for Azure: This Service Broker implements support for Azure cloud services.
+- Open Service Broker for Azure: This Service Broker implements support for Azure cloud services (MySQL, Postgres, SQL Database, Cosmos DB, Redis and others) and can be deployed to any OSB-compatible platform. Now archived.
 - Open Service Broker for Huawei Cloud: This Service Broker implements support for Huawei cloud services.
 - Cf-redis-broker A service broker for a shared redis cluster.
 - mongodb-open-service-broker A service broker for a mongodb cluster
 - cf-mysql-broker A service broker for a shared mariadb cluster
-- MySQL Java Broker: A Java port of the Ruby-based MySQL broker.MySQL Java Broker: A Java port of the Ruby-based MySQL broker.
+- MySQL Java Broker: A Java port of the Ruby-based MySQL broker.
 
 ## Terminology
 - Service Broker: Service Brokers manage the lifecycle of Services. Platforms interact with Service Brokers to provision, and manage, Service Instances and Service Bindings.

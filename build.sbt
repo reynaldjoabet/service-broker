@@ -87,15 +87,20 @@ lazy val root = (project in file("."))
       circeCore,
       circeParser,
       skunkCore,
+      skunkCirce,
       flyway,
+      flywayPostgres,
       postgres,
       pureconfig,
       pureconfigGeneric,
       scribe,
       scribeSlf4j,
       munit,
-      munitCatsEffect
+      munitCatsEffect,
+      testcontainersPostgres
     ),
+    // Testcontainers removes the database container when the test JVM ends.
+    Test / fork      := true,
     buildInfoKeys    := Seq[BuildInfoKey](name, version, scalaVersion, sbtVersion),
     buildInfoPackage := "servicebroker"
   )

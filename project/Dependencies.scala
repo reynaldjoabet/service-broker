@@ -41,6 +41,9 @@ object Dependencies {
     val flyway   = "13.15.0"
     val postgres = "42.7.15"
 
+    // --- Tests ---
+    val testcontainers = "2.0.5"
+
     // --- Security ---
     val jwtScala         = "12.2.1"
     val bouncycastle     = "1.87"
@@ -182,13 +185,18 @@ object Dependencies {
   lazy val fs2Kafka   = "org.typelevel" %% "fs2-kafka"   % Version.fs2Kafka
 
   // DB
-  lazy val quill     = "io.getquill"     %% "quill-jdbc-zio" % Version.quill
-  lazy val magnum    = "com.augustnagro" %% "magnum"         % Version.magnum
-  lazy val skunkCore = "org.tpolecat"    %% "skunk-core"     % Version.skunk
+  lazy val quill      = "io.getquill"     %% "quill-jdbc-zio" % Version.quill
+  lazy val magnum     = "com.augustnagro" %% "magnum"         % Version.magnum
+  lazy val skunkCore  = "org.tpolecat"    %% "skunk-core"     % Version.skunk
+  lazy val skunkCirce = "org.tpolecat"    %% "skunk-circe"    % Version.skunk
 
   lazy val postgres = "org.postgresql" % "postgresql"  % Version.postgres
   lazy val hikaricp = "com.zaxxer"     % "HikariCP"    % Version.hikaricp
   lazy val flyway   = "org.flywaydb"   % "flyway-core" % Version.flyway
+
+  // Flyway reaches PostgreSQL through this module; flyway-core alone refuses the database.
+  lazy val flywayPostgres =
+    "org.flywaydb" % "flyway-database-postgresql" % Version.flyway
 
   // AWS v2
   lazy val ec2 = "software.amazon.awssdk" % "ec2" % Version.awsV2
@@ -297,6 +305,9 @@ object Dependencies {
 
   lazy val munitCatsEffect =
     "org.typelevel" %% "munit-cats-effect" % Version.munitCatsEffect % Test
+
+  lazy val testcontainersPostgres =
+    "org.testcontainers" % "testcontainers-postgresql" % Version.testcontainers % Test
 
   lazy val generate = taskKey[Seq[File]]("generate code from APIs")
 

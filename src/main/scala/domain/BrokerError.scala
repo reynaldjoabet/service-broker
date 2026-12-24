@@ -1,51 +1,56 @@
 package domain
 
-sealed abstract class BrokerError(val description: String) derives CanEqual
+/**
+  * Why a request is refused. `code` is the error code of the OSB specification where it defines
+  * one, and our own otherwise.
+  */
+enum BrokerError(val code: String, val description: String) derives CanEqual {
 
-object BrokerError {
+  case NotFound                 extends BrokerError("NotFound", "Resource not found")
+  case Gone                     extends BrokerError("Gone", "Resource has already been deleted")
+  case Conflict(detail: String) extends BrokerError("Conflict", detail)
 
-  case object NotFound                      extends BrokerError("Resource not found")
-  case object Gone                          extends BrokerError("Resource has already been deleted")
-  final case class Conflict(detail: String) extends BrokerError(detail)
-  case object ConcurrencyConflict
-      extends BrokerError("Another operation is in progress for this resource")
-  case object AsyncRequired
+  case ConcurrencyConflict
       extends BrokerError(
+        "ConcurrencyError",
+        "Another operation is in progress for this resource"
+      )
+
+  case AsyncRequired
+      extends BrokerError(
+        "AsyncRequired",
         "This service plan requires client support for asynchronous service operations"
       )
-  case object ServiceIdMismatch
+
+  case ServiceIdMismatch
       extends BrokerError(
+        "Conflict",
         "The supplied service_id does not match the service_id of the existing resource"
       )
-  case object PlanIdMismatch
+
+  case PlanIdMismatch
       extends BrokerError(
+        "Conflict",
         "The supplied plan_id does not match the plan_id of the existing resource"
       )
-  case object PlanChangeNotSupported
-      extends BrokerError("The requested plan cannot be updated from the current plan")
-  case object MaintenanceInfoConflict
-      extends BrokerError("The maintenance_info.version of the request does not match the catalog")
-  case object UnknownService                  extends BrokerError("The requested service_id is not in the catalog")
-  case object UnknownPlan                     extends BrokerError("The requested plan_id is not in the catalog")
-  final case class Validation(detail: String) extends BrokerError(detail)
 
-  extension (e: BrokerError) {
+  case PlanChangeNotSupported
+      extends BrokerError(
+        "PlanChangeNotSupported",
+        "The requested plan cannot be updated from the current plan"
+      )
 
-    def code: String = e match {
-      case NotFound                => "NotFound"
-      case Gone                    => "Gone"
-      case _: Conflict             => "Conflict"
-      case ConcurrencyConflict     => "ConcurrencyError"
-      case AsyncRequired           => "AsyncRequired"
-      case ServiceIdMismatch       => "Conflict"
-      case PlanIdMismatch          => "Conflict"
-      case PlanChangeNotSupported  => "PlanChangeNotSupported"
-      case MaintenanceInfoConflict => "MaintenanceInfoConflict"
-      case UnknownService          => "Conflict"
-      case UnknownPlan             => "Conflict"
-      case _: Validation           => "BadRequest"
-    }
+  case MaintenanceInfoConflict
+      extends BrokerError(
+        "MaintenanceInfoConflict",
+        "The maintenance_info.version of the request does not match the catalog"
+      )
 
-  }
+  case UnknownService
+      extends BrokerError("Conflict", "The requested service_id is not in the catalog")
+
+  case UnknownPlan extends BrokerError("Conflict", "The requested plan_id is not in the catalog")
+
+  case Validation(detail: String) extends BrokerError("BadRequest", detail)
 
 }

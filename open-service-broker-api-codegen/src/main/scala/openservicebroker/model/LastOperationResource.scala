@@ -14,29 +14,28 @@ package openservicebroker.model
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class LastOperationResource(
-  @named("state") state: LastOperationResourceEnums.State,
+  @named("state") state: LastOperationResource.State,
   @named("description") description: Option[String] = scala.None,
   @named("instance_usable") instanceUsable: Option[Boolean] = scala.None,
   @named("update_repeatable") updateRepeatable: Option[Boolean] = scala.None
 )
 
-object LastOperationResourceEnums:
+object LastOperationResource:
   enum State:
     case `in progress`
     case `succeeded`
     case `failed`
+    case `unknown_default_open_api`
 
   object State:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given stateCodec: JsonValueCodec[State] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "in progress" => "in progress"
-            case "succeeded" => "succeeded"
-            case "failed" => "failed"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end LastOperationResourceEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given stateCodec: JsonValueCodec[State] = openservicebroker.EnumCodec.withUnknownCase(
+      State.values,
+      State.`unknown_default_open_api`,
+      "in progress",
+      "succeeded",
+      "failed",
+      "unknown_default_open_api",
+    )
+end LastOperationResource

@@ -21,7 +21,7 @@ case class Service(
   @named("bindable") bindable: Boolean,
   @named("plans") plans: Seq[Plan],
   @named("tags") tags: Option[Seq[String]] = scala.None,
-  @named("requires") requires: Option[Seq[ServiceEnums.Requires]] = scala.None,
+  @named("requires") requires: Option[Seq[Service.Requires]] = scala.None,
   /* See [Service Metadata Conventions](https://github.com/openservicebrokerapi/servicebroker/blob/master/profile.md#service-metadata) for more details. */
   @named("metadata") metadata: Option[io.circe.Json] = scala.None,
   @named("dashboard_client") dashboardClient: Option[DashboardClient] = scala.None,
@@ -29,13 +29,22 @@ case class Service(
   @named("plan_updateable") planUpdateable: Option[Boolean] = scala.None
 )
 
-object ServiceEnums:
+object Service:
   enum Requires:
     case `syslog_drain`
     case `route_forwarding`
     case `volume_mount`
+    case `unknown_default_open_api`
 
   object Requires:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-end ServiceEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given requiresCodec: JsonValueCodec[Requires] = openservicebroker.EnumCodec.withUnknownCase(
+      Requires.values,
+      Requires.`unknown_default_open_api`,
+      "syslog_drain",
+      "route_forwarding",
+      "volume_mount",
+      "unknown_default_open_api",
+    )
+end Service

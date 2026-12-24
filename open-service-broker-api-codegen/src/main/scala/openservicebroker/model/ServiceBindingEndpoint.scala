@@ -16,26 +16,25 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 case class ServiceBindingEndpoint(
   @named("host") host: String,
   @named("ports") ports: Seq[String],
-  @named("protocol") protocol: Option[ServiceBindingEndpointEnums.Protocol] = scala.None
+  @named("protocol") protocol: Option[ServiceBindingEndpoint.Protocol] = scala.None
 )
 
-object ServiceBindingEndpointEnums:
+object ServiceBindingEndpoint:
   enum Protocol:
     case `tcp`
     case `udp`
     case `all`
+    case `unknown_default_open_api`
 
   object Protocol:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given protocolCodec: JsonValueCodec[Protocol] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "tcp" => "tcp"
-            case "udp" => "udp"
-            case "all" => "all"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end ServiceBindingEndpointEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given protocolCodec: JsonValueCodec[Protocol] = openservicebroker.EnumCodec.withUnknownCase(
+      Protocol.values,
+      Protocol.`unknown_default_open_api`,
+      "tcp",
+      "udp",
+      "all",
+      "unknown_default_open_api",
+    )
+end ServiceBindingEndpoint

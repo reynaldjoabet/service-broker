@@ -13,13 +13,10 @@ package openservicebroker.api
 
 import openservicebroker.model.Catalog
 import openservicebroker.JsonSupport.{*, given}
-import openservicebroker.FormSerializable
-import openservicebroker.FormStyleFormat
-import openservicebroker.HeaderSerializable
+import openservicebroker.ParamEncoding
+import openservicebroker.ParamSerializer
 import openservicebroker.ApiKeyLocation
-import openservicebroker.PathStyleFormat
-import openservicebroker.PathSerializable
-import openservicebroker.CookieSerializable
+import openservicebroker.ParamStyle
 import openservicebroker.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -60,12 +57,11 @@ case class CatalogApi[Auth <: openservicebroker.Authorization] private (baseUrl:
    */
   def catalogGet(xBrokerAPIVersion: String)(using Auth <:< openservicebroker.Authorization.BasicAuth): sttp.client4.Request[Either[ResponseException[String], Catalog]] =
     val requestURL =
-      uri"$baseUrl/v2/catalog"
+      ParamEncoding.url(baseUrl, "v2", "catalog")
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
-      .headers(HeaderSerializable.serialize("X-Broker-API-Version", xBrokerAPIVersion, false))
+      .headers(ParamEncoding.header("X-Broker-API-Version", xBrokerAPIVersion, false))
       .auth(authConfig)
       .response(asJson[Catalog])
 

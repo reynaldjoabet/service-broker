@@ -12,7 +12,7 @@ import domain.given
 import domain.BrokerError
 import io.circe.{parser as JsonParser, Json}
 import openservicebroker.model.*
-import openservicebroker.model.LastOperationResourceEnums.State as OpState
+import openservicebroker.model.LastOperationResource.State as OpState
 import skunk.*
 import skunk.codec.all.*
 import skunk.implicits.*
@@ -101,6 +101,9 @@ object ServiceBindingsService {
     case OpState.`in progress` => "in progress"
     case OpState.succeeded     => "succeeded"
     case OpState.failed        => "failed"
+    // Only the generated client reads this, for a state the spec does not list; never store it.
+    case OpState.`unknown_default_open_api` =>
+      throw new RuntimeException("Unknown operation_state cannot be stored")
   }
 
   private val opKindCodec: Codec[OperationKind] =

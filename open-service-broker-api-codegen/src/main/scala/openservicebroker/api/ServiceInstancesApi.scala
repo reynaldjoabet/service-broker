@@ -21,13 +21,10 @@ import openservicebroker.model.ServiceInstanceResource
 import openservicebroker.model.ServiceInstanceUpdateRequestBody
 import com.github.plokhotnyuk.jsoniter_scala.circe.JsoniterScalaCodec.*
 import openservicebroker.JsonSupport.{*, given}
-import openservicebroker.FormSerializable
-import openservicebroker.FormStyleFormat
-import openservicebroker.HeaderSerializable
+import openservicebroker.ParamEncoding
+import openservicebroker.ParamSerializer
 import openservicebroker.ApiKeyLocation
-import openservicebroker.PathStyleFormat
-import openservicebroker.PathSerializable
-import openservicebroker.CookieSerializable
+import openservicebroker.ParamStyle
 import openservicebroker.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -77,20 +74,19 @@ case class ServiceInstancesApi[Auth <: openservicebroker.Authorization] private 
    * @param acceptsIncomplete asynchronous deprovision supported
    */
   def serviceInstanceDeprovision(xBrokerAPIVersion: String, instanceId: String, serviceId: String, planId: String, xBrokerAPIOriginatingIdentity: Option[String] = scala.None, acceptsIncomplete: Option[Boolean] = scala.None)(using Auth <:< openservicebroker.Authorization.BasicAuth): sttp.client4.Request[Either[ResponseException[String], io.circe.Json]] =
-    val instanceIdPathParam = PathSerializable.serialize("instance_id", instanceId, PathStyleFormat.SIMPLE, false)
+    val instanceIdPathParam = ParamEncoding.path("instance_id", instanceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/v2/service_instances/${instanceIdPathParam}"
-        .addParams(FormSerializable.serialize("service_id", serviceId, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("plan_id", planId, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("accepts_incomplete", acceptsIncomplete, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "v2", "service_instances", instanceIdPathParam)
+        .addQuerySegments(ParamEncoding.query("service_id", serviceId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("plan_id", planId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("accepts_incomplete", acceptsIncomplete, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
-      .headers(HeaderSerializable.serialize("X-Broker-API-Version", xBrokerAPIVersion, false))
-      .headers(HeaderSerializable.serialize("X-Broker-API-Originating-Identity", xBrokerAPIOriginatingIdentity, false))
+      .headers(ParamEncoding.header("X-Broker-API-Version", xBrokerAPIVersion, false))
+      .headers(ParamEncoding.header("X-Broker-API-Originating-Identity", xBrokerAPIOriginatingIdentity, false))
       .auth(authConfig)
-      .response(asJson[io.circe.Json])
+      .response(onlyForStatus(code => code == 200, asJson[io.circe.Json]))
 
   /**
    * Expected answers:
@@ -107,17 +103,16 @@ case class ServiceInstancesApi[Auth <: openservicebroker.Authorization] private 
    * @param planId id of the plan associated with the instance
    */
   def serviceInstanceGet(xBrokerAPIVersion: String, instanceId: String, xBrokerAPIOriginatingIdentity: Option[String] = scala.None, serviceId: Option[String] = scala.None, planId: Option[String] = scala.None)(using Auth <:< openservicebroker.Authorization.BasicAuth): sttp.client4.Request[Either[ResponseException[String], ServiceInstanceResource]] =
-    val instanceIdPathParam = PathSerializable.serialize("instance_id", instanceId, PathStyleFormat.SIMPLE, false)
+    val instanceIdPathParam = ParamEncoding.path("instance_id", instanceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/v2/service_instances/${instanceIdPathParam}"
-        .addParams(FormSerializable.serialize("service_id", serviceId, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("plan_id", planId, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "v2", "service_instances", instanceIdPathParam)
+        .addQuerySegments(ParamEncoding.query("service_id", serviceId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("plan_id", planId, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
-      .headers(HeaderSerializable.serialize("X-Broker-API-Version", xBrokerAPIVersion, false))
-      .headers(HeaderSerializable.serialize("X-Broker-API-Originating-Identity", xBrokerAPIOriginatingIdentity, false))
+      .headers(ParamEncoding.header("X-Broker-API-Version", xBrokerAPIVersion, false))
+      .headers(ParamEncoding.header("X-Broker-API-Originating-Identity", xBrokerAPIOriginatingIdentity, false))
       .auth(authConfig)
       .response(asJson[ServiceInstanceResource])
 
@@ -141,17 +136,16 @@ case class ServiceInstancesApi[Auth <: openservicebroker.Authorization] private 
    * @param operation a provided identifier for the operation
    */
   def serviceInstanceLastOperationGet(xBrokerAPIVersion: String, instanceId: String, serviceId: Option[String] = scala.None, planId: Option[String] = scala.None, operation: Option[String] = scala.None)(using Auth <:< openservicebroker.Authorization.BasicAuth): sttp.client4.Request[Either[ResponseException[String], LastOperationResource]] =
-    val instanceIdPathParam = PathSerializable.serialize("instance_id", instanceId, PathStyleFormat.SIMPLE, false)
+    val instanceIdPathParam = ParamEncoding.path("instance_id", instanceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/v2/service_instances/${instanceIdPathParam}/last_operation"
-        .addParams(FormSerializable.serialize("service_id", serviceId, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("plan_id", planId, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("operation", operation, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "v2", "service_instances", instanceIdPathParam, "last_operation")
+        .addQuerySegments(ParamEncoding.query("service_id", serviceId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("plan_id", planId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("operation", operation, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
-      .headers(HeaderSerializable.serialize("X-Broker-API-Version", xBrokerAPIVersion, false))
+      .headers(ParamEncoding.header("X-Broker-API-Version", xBrokerAPIVersion, false))
       .auth(authConfig)
       .response(asJson[LastOperationResource])
 
@@ -175,19 +169,19 @@ case class ServiceInstancesApi[Auth <: openservicebroker.Authorization] private 
    * @param acceptsIncomplete asynchronous operations supported
    */
   def serviceInstanceProvision(xBrokerAPIVersion: String, instanceId: String, serviceInstanceProvisionRequestBody: ServiceInstanceProvisionRequestBody, xBrokerAPIOriginatingIdentity: Option[String] = scala.None, acceptsIncomplete: Option[Boolean] = scala.None)(using Auth <:< openservicebroker.Authorization.BasicAuth): sttp.client4.Request[Either[ResponseException[String], ServiceInstanceProvisionResponse]] =
-    val instanceIdPathParam = PathSerializable.serialize("instance_id", instanceId, PathStyleFormat.SIMPLE, false)
+    val instanceIdPathParam = ParamEncoding.path("instance_id", instanceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/v2/service_instances/${instanceIdPathParam}"
-        .addParams(FormSerializable.serialize("accepts_incomplete", acceptsIncomplete, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "v2", "service_instances", instanceIdPathParam)
+        .addQuerySegments(ParamEncoding.query("accepts_incomplete", acceptsIncomplete, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
-      .headers(HeaderSerializable.serialize("X-Broker-API-Version", xBrokerAPIVersion, false))
-      .headers(HeaderSerializable.serialize("X-Broker-API-Originating-Identity", xBrokerAPIOriginatingIdentity, false))
+      .headers(ParamEncoding.header("X-Broker-API-Version", xBrokerAPIVersion, false))
+      .headers(ParamEncoding.header("X-Broker-API-Originating-Identity", xBrokerAPIOriginatingIdentity, false))
       .auth(authConfig)
       .body(asJson(serviceInstanceProvisionRequestBody))
-      .response(asJson[ServiceInstanceProvisionResponse])
+      .response(onlyForStatus(code => code == 200 || code == 201, asJson[ServiceInstanceProvisionResponse]))
 
   /**
    * Expected answers:
@@ -207,18 +201,18 @@ case class ServiceInstancesApi[Auth <: openservicebroker.Authorization] private 
    * @param acceptsIncomplete asynchronous operations supported
    */
   def serviceInstanceUpdate(xBrokerAPIVersion: String, instanceId: String, serviceInstanceUpdateRequestBody: ServiceInstanceUpdateRequestBody, xBrokerAPIOriginatingIdentity: Option[String] = scala.None, acceptsIncomplete: Option[Boolean] = scala.None)(using Auth <:< openservicebroker.Authorization.BasicAuth): sttp.client4.Request[Either[ResponseException[String], io.circe.Json]] =
-    val instanceIdPathParam = PathSerializable.serialize("instance_id", instanceId, PathStyleFormat.SIMPLE, false)
+    val instanceIdPathParam = ParamEncoding.path("instance_id", instanceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/v2/service_instances/${instanceIdPathParam}"
-        .addParams(FormSerializable.serialize("accepts_incomplete", acceptsIncomplete, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "v2", "service_instances", instanceIdPathParam)
+        .addQuerySegments(ParamEncoding.query("accepts_incomplete", acceptsIncomplete, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.PATCH, requestURL)
       .contentType("application/json")
-      .headers(HeaderSerializable.serialize("X-Broker-API-Version", xBrokerAPIVersion, false))
-      .headers(HeaderSerializable.serialize("X-Broker-API-Originating-Identity", xBrokerAPIOriginatingIdentity, false))
+      .headers(ParamEncoding.header("X-Broker-API-Version", xBrokerAPIVersion, false))
+      .headers(ParamEncoding.header("X-Broker-API-Originating-Identity", xBrokerAPIOriginatingIdentity, false))
       .auth(authConfig)
       .body(asJson(serviceInstanceUpdateRequestBody))
-      .response(asJson[io.circe.Json])
+      .response(onlyForStatus(code => code == 200, asJson[io.circe.Json]))
 
 end ServiceInstancesApi

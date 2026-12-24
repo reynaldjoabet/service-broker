@@ -1,8 +1,8 @@
 package domain
 
 import io.circe.Json
-import openservicebroker.model.LastOperationResourceEnums
-import openservicebroker.model.ServiceEnums
+import openservicebroker.model.LastOperationResource
+import openservicebroker.model.Service
 
 /**
   * `CanEqual` instances for types compared across services.
@@ -11,9 +11,9 @@ import openservicebroker.model.ServiceEnums
   * enabled from this side via given `CanEqual` instances.
   */
 
-given CanEqual[LastOperationResourceEnums.State, LastOperationResourceEnums.State] =
+given CanEqual[LastOperationResource.State, LastOperationResource.State] =
   CanEqual.derived
 
-given CanEqual[ServiceEnums.Requires, ServiceEnums.Requires] = CanEqual.derived
-given CanEqual[Json, Json]                                   = CanEqual.derived
-given CanEqual[Option[Json], Option[Json]]                   = CanEqual.derived
+given CanEqual[Service.Requires, Service.Requires] = CanEqual.derived
+given CanEqual[Json, Json]                         = CanEqual.derived
+given CanEqual[Option[Json], Option[Json]]         = CanEqual.derived

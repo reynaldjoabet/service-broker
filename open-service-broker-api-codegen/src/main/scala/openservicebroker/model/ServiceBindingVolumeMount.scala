@@ -16,40 +16,38 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 case class ServiceBindingVolumeMount(
   @named("driver") driver: String,
   @named("container_dir") containerDir: String,
-  @named("mode") mode: ServiceBindingVolumeMountEnums.Mode,
-  @named("device_type") deviceType: ServiceBindingVolumeMountEnums.DeviceType,
+  @named("mode") mode: ServiceBindingVolumeMount.Mode,
+  @named("device_type") deviceType: ServiceBindingVolumeMount.DeviceType,
   @named("device") device: ServiceBindingVolumeMountDevice
 )
 
-object ServiceBindingVolumeMountEnums:
+object ServiceBindingVolumeMount:
   enum Mode:
     case `r`
     case `rw`
+    case `unknown_default_open_api`
 
   object Mode:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given modeCodec: JsonValueCodec[Mode] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "r" => "r"
-            case "rw" => "rw"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given modeCodec: JsonValueCodec[Mode] = openservicebroker.EnumCodec.withUnknownCase(
+      Mode.values,
+      Mode.`unknown_default_open_api`,
+      "r",
+      "rw",
+      "unknown_default_open_api",
+    )
   enum DeviceType:
     case `shared`
+    case `unknown_default_open_api`
 
   object DeviceType:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given deviceTypeCodec: JsonValueCodec[DeviceType] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "shared" => "shared"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end ServiceBindingVolumeMountEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given deviceTypeCodec: JsonValueCodec[DeviceType] = openservicebroker.EnumCodec.withUnknownCase(
+      DeviceType.values,
+      DeviceType.`unknown_default_open_api`,
+      "shared",
+      "unknown_default_open_api",
+    )
+end ServiceBindingVolumeMount

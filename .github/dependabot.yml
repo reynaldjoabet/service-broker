@@ -24,3 +24,21 @@ updates:
       sbt-security:
         applies-to: security-updates
         patterns: ["*"]
+
+  # The workflows name actions by major tag (actions/checkout@v7), which their
+  # maintainers move to each new release, so only new major versions come up here.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 1
+    labels:
+      - dependencies
+    commit-message:
+      prefix: ci(deps)
+    groups:
+      actions-all:
+        patterns: ["*"]
